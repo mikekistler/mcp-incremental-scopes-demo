@@ -7,12 +7,15 @@
 
 	// Features to add to the dev container. More info: https://containers.dev/features.
 	"features": {
+		"ghcr.io/devcontainers/features/dotnet:2": {
+			"additionalVersions": "9.0"
+		},
 		"ghcr.io/devcontainers/features/node:1": {}
 	}
 
 	// Use 'forwardPorts' to make a list of ports inside the container available locally.
 	// Expose the ports for the MCP Inspector
-	,"forwardPorts": [3001,6277]
+	,"forwardPorts": [3001,6277,7029,1179]
 	// "portsAttributes": {
 	//		"5001": {
 	//			"protocol": "https"
@@ -22,7 +25,8 @@
 	// Use 'postCreateCommand' to run commands after the container is created.
 	// PROMPT_DIRTRIM will show only the last 1 directory in the path.
 	,"postCreateCommand": {
-		"prompt": "echo 'export PROMPT_DIRTRIM=1' >> ~/.bashrc"
+		"prompt": "echo 'export PROMPT_DIRTRIM=1' >> ~/.bashrc",
+		"dev cert": "dotnet dev-certs https --trust || echo 'Failed to trust the ASP.NET Core HTTPS development certificate.'"
 	}
 
 	// Configure tool-specific properties.
