@@ -6,8 +6,8 @@ namespace ProtectedMcpServer.Tools;
 public class ContextTools(IHttpContextAccessor httpContextAccessor)
 {
     [McpServerTool(UseStructuredContent = true)]
-    [Description("Retrieves the user roles (scopes) from the current HTTP context and returns them as a JSON object.")]
-    public object GetUserRoles()
+    [Description("Retrieves the user info (scopes) from the current HTTP context and returns them as a JSON object.")]
+    public object GetUserInfo()
     {
         var context = httpContextAccessor.HttpContext;
         if (context == null)

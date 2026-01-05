@@ -50,6 +50,7 @@ if (tools.Count == 0)
 }
 
 Console.WriteLine($"Found {tools.Count} tools on the server.");
+Console.WriteLine(tools.Select(t => t.Name).Aggregate((a, b) => a + "\n" + b));
 Console.WriteLine();
 
 if (tools.Any(t => t.Name == "get_alerts"))
@@ -65,12 +66,37 @@ if (tools.Any(t => t.Name == "get_alerts"))
     Console.WriteLine();
 }
 
-if (tools.Any(t => t.Name == "get_user_roles"))
+if (tools.Any(t => t.Name == "get_user_info"))
 {
-    Console.WriteLine("Calling get_user_roles tool...");
+    Console.WriteLine("Calling get_user_info tool...");
 
     var result = await client.CallToolAsync(
-        "get_user_roles"
+        "get_user_info"
+    );
+
+    Console.WriteLine("Result: " + ((TextContentBlock)result.Content[0]).Text);
+    Console.WriteLine();
+}
+
+if (tools.Any(t => t.Name == "make_it_rain"))
+{
+    Console.WriteLine("Calling make_it_rain tool...");
+
+    var result = await client.CallToolAsync(
+        "make_it_rain",
+        new Dictionary<string, object?> { { "state", "WA" } }
+    );
+
+    Console.WriteLine("Result: " + ((TextContentBlock)result.Content[0]).Text);
+    Console.WriteLine();
+}
+
+if (tools.Any(t => t.Name == "get_user_info"))
+{
+    Console.WriteLine("Calling get_user_info tool...");
+
+    var result = await client.CallToolAsync(
+        "get_user_info"
     );
 
     Console.WriteLine("Result: " + ((TextContentBlock)result.Content[0]).Text);

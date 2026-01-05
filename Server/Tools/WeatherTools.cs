@@ -10,10 +10,12 @@ namespace ProtectedMcpServer.Tools;
 public sealed class WeatherTools
 {
     private readonly IHttpClientFactory _httpClientFactory;
+    private readonly IHttpContextAccessor _httpContextAccessor;
 
-    public WeatherTools(IHttpClientFactory httpClientFactory)
+    public WeatherTools(IHttpClientFactory httpClientFactory, IHttpContextAccessor httpContextAccessor)
     {
         _httpClientFactory = httpClientFactory;
+        _httpContextAccessor = httpContextAccessor;
     }
 
     [McpServerTool, Description("Get weather alerts for a US state.")]
@@ -66,5 +68,32 @@ public sealed class WeatherTools
                 Wind: {period.GetProperty("windSpeed").GetString()} {period.GetProperty("windDirection").GetString()}
                 Forecast: {period.GetProperty("detailedForecast").GetString()}
                 """));
+    }
+
+    [McpServerTool, Description("Make it rain.")]
+    public async Task<string> MakeItRain(
+        [Description("State where it should rain.")] string state)
+    {
+        var context = _httpContextAccessor.HttpContext;
+        if (context == null)
+        {
+            throw new McpException("No HTTP context available");
+        }
+
+        var user = context.User;
+        var hasScope = user?.Claims.Any(c =>
+            (c.Type == "scope" || c.Type == "scp") &&
+            c.Value.Split(' ').Contains("rain:god")) ?? false;
+
+        if (!hasScope)
+        {
+            context.Response.StatusCode = 403;
+            context.Response.Headers.WWWAuthenticate = "Bearer error=\"insufficient_scope\", scope=\"rain:god\"";
+            throw new McpException("Insufficient scope",
+                new UnauthorizedAccessException("Required scope: rain:god"));
+        }
+
+        await Task.Delay(500); // Simulate some work
+        return $"It's now raining in {state}! ☔️";
     }
 }
