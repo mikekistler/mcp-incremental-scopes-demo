@@ -65,6 +65,18 @@ if (tools.Any(t => t.Name == "get_alerts"))
     Console.WriteLine();
 }
 
+if (tools.Any(t => t.Name == "get_user_roles"))
+{
+    Console.WriteLine("Calling get_user_roles tool...");
+
+    var result = await client.CallToolAsync(
+        "get_user_roles"
+    );
+
+    Console.WriteLine("Result: " + ((TextContentBlock)result.Content[0]).Text);
+    Console.WriteLine();
+}
+
 /// Handles the OAuth authorization URL by starting a local HTTP server and opening a browser.
 /// This implementation demonstrates how SDK consumers can provide their own authorization flow.
 /// </summary>

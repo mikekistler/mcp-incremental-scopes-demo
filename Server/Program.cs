@@ -65,8 +65,10 @@ builder.Services.AddAuthentication(options =>
 builder.Services.AddAuthorization();
 
 builder.Services.AddHttpContextAccessor();
+
 builder.Services.AddMcpServer()
     .WithTools<WeatherTools>()
+    .WithTools<ContextTools>()
     .WithHttpTransport();
 
 // Configure HttpClientFactory for weather.gov API
