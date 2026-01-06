@@ -87,8 +87,16 @@ public sealed class WeatherTools
 
         if (!hasScope)
         {
+            // Servers have flexibility in determining which scopes to include. The recommended approach is to include
+            // both existing relevant scopes and newly required scopes to prevent clients from losing previously granted permissions
             context.Response.StatusCode = 403;
-            context.Response.Headers.WWWAuthenticate = "Bearer error=\"insufficient_scope\", scope=\"rain:god\"";
+            var existingScopes = user?.Claims
+                .Where(c => c.Type == "scope" || c.Type == "scp")
+                .SelectMany(c => c.Value.Split(' '))
+                .Distinct()
+                .ToList() ?? new List<string>();
+            existingScopes.Add("rain:god");
+            context.Response.Headers.WWWAuthenticate = $"Bearer error=\"insufficient_scope\", scope=\"{string.Join(" ", existingScopes)}\"";
             throw new McpException("Insufficient scope",
                 new UnauthorizedAccessException("Required scope: rain:god"));
         }
